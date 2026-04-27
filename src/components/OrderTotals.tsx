@@ -1,14 +1,16 @@
 import { formatCurrency } from "../helpers"
+import type { OrderActions } from "../reducers/order-reducer"
 import type { OrderItem } from "../types"
 import { useMemo } from "react" //Otra opcion a useMemo es usar useCallback
 
 type OrderTotalsProps = {
     order: OrderItem[],
     tip: number,
-    placeOrder : () => void
+    dispatch: React.ActionDispatch<[action: OrderActions]>
+
 }
 
-export default function OrderTotals({order, tip, placeOrder}: OrderTotalsProps) {
+export default function OrderTotals({order, tip,dispatch}: OrderTotalsProps) {
 
     const subtotalAmount = useMemo(() => order.reduce((total,item) => total + (item.quantity*item.price),0 ), [order])
     const tipAmount = useMemo(() => subtotalAmount*tip, [tip, order]) //UseMemo hace que se calcule cuando cambia el tip u order
@@ -32,7 +34,7 @@ export default function OrderTotals({order, tip, placeOrder}: OrderTotalsProps) 
         <button
             className="w-full bg-black p-3 uppercase text-white cursor-pointer font-semibold mt-10 disabled:opacity-10"
             disabled={totalAmount===0}
-            onClick={placeOrder}
+            onClick={() => dispatch({type: 'place-order'})}
             >
             Guardar Orden
         </button>
